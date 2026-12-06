@@ -1,0 +1,342 @@
+{
+  "suite": "latchline-chaos-40",
+  "timestamp": "2026-12-06T11:55:36.583Z",
+  "environment": {
+    "nodeVersion": "v24.14.1",
+    "postgresVersion": "PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "os": "win32 10.0.26300 (x64)",
+    "cpus": 12,
+    "killMechanism": "TerminateProcess"
+  },
+  "config": {
+    "trials": 3,
+    "workflowsPerTrial": 40,
+    "fanOutPerWorkflow": 3,
+    "workersPerTrial": 4,
+    "killsPerTrial": 4,
+    "leaseSeconds": 4,
+    "heartbeatMs": 1200,
+    "sweepIntervalMs": 400
+  },
+  "summary": {
+    "allTrialsPassed": true,
+    "totalWorkflows": 120,
+    "totalRecovered": 120,
+    "totalWorkerCrashes": 12,
+    "totalReclaimedTasks": 42,
+    "totalStaleRejections": 3,
+    "totalMissingSideEffects": 0,
+    "totalDuplicateSideEffects": 0
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "status": "passed",
+      "workflowsTotal": 40,
+      "workflowsRecovered": 40,
+      "workerCount": 4,
+      "workerCrashes": 4,
+      "reclaimedTasks": 16,
+      "staleCompletionsRejected": 1,
+      "totalRetries": 16,
+      "dedupedCollisions": 8,
+      "recoveryDurationMs": 20899.36,
+      "expectedSideEffects": 120,
+      "actualSideEffects": 120,
+      "missingSideEffects": 0,
+      "duplicateSideEffects": 0,
+      "invariantsPassed": true,
+      "invariants": [
+        {
+          "name": "all_40_workflows_completed",
+          "passed": true,
+          "detail": "40/40 workflows reached completed"
+        },
+        {
+          "name": "no_stranded_non_terminal_tasks",
+          "passed": true,
+          "detail": "0 non-terminal step rows remaining"
+        },
+        {
+          "name": "no_impossible_or_failed_terminal_states",
+          "passed": true,
+          "detail": "0 non-succeeded step rows"
+        },
+        {
+          "name": "side_effects_complete_and_unique",
+          "passed": true,
+          "detail": "expected=120, actual=120, missing=0, duplicate=0"
+        },
+        {
+          "name": "event_replay_matches_final_state",
+          "passed": true,
+          "detail": "240/240 replayed step histories end at succeeded"
+        },
+        {
+          "name": "real_worker_crashes_and_reclaims_occurred",
+          "passed": true,
+          "detail": "kills=4, reclaimed=16, retries=16, deduped=8"
+        },
+        {
+          "name": "stale_worker_fencing_rejected_zombie",
+          "passed": true,
+          "detail": "heartbeatRejected=true, staleCompletionRejected=true"
+        }
+      ],
+      "staleWorkerFencing": {
+        "passed": true,
+        "staleWorkerId": "zombie-w1",
+        "replacementWorkerId": "fresh-w2",
+        "heartbeatRejected": true,
+        "staleCompletionRejected": true,
+        "finalOwnerCleared": true,
+        "finalStatus": "succeeded",
+        "sideEffectCount": 1
+      },
+      "failureTimeline": [
+        {
+          "killNumber": 1,
+          "workerName": "w2",
+          "pid": 5376,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 4,
+          "effectsRecordedAtKill": 16,
+          "timestamp": "2026-12-06T11:54:18.560Z"
+        },
+        {
+          "killNumber": 2,
+          "workerName": "w1",
+          "pid": 18976,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 4,
+          "effectsRecordedAtKill": 44,
+          "timestamp": "2026-12-06T11:54:19.450Z"
+        },
+        {
+          "killNumber": 3,
+          "workerName": "w4",
+          "pid": 25884,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 4,
+          "effectsRecordedAtKill": 120,
+          "timestamp": "2026-12-06T11:54:23.698Z"
+        },
+        {
+          "killNumber": 4,
+          "workerName": "w5",
+          "pid": 17324,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 4,
+          "effectsRecordedAtKill": 120,
+          "timestamp": "2026-12-06T11:54:29.899Z"
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "status": "passed",
+      "workflowsTotal": 40,
+      "workflowsRecovered": 40,
+      "workerCount": 4,
+      "workerCrashes": 4,
+      "reclaimedTasks": 14,
+      "staleCompletionsRejected": 1,
+      "totalRetries": 14,
+      "dedupedCollisions": 4,
+      "recoveryDurationMs": 33387.07,
+      "expectedSideEffects": 120,
+      "actualSideEffects": 120,
+      "missingSideEffects": 0,
+      "duplicateSideEffects": 0,
+      "invariantsPassed": true,
+      "invariants": [
+        {
+          "name": "all_40_workflows_completed",
+          "passed": true,
+          "detail": "40/40 workflows reached completed"
+        },
+        {
+          "name": "no_stranded_non_terminal_tasks",
+          "passed": true,
+          "detail": "0 non-terminal step rows remaining"
+        },
+        {
+          "name": "no_impossible_or_failed_terminal_states",
+          "passed": true,
+          "detail": "0 non-succeeded step rows"
+        },
+        {
+          "name": "side_effects_complete_and_unique",
+          "passed": true,
+          "detail": "expected=120, actual=120, missing=0, duplicate=0"
+        },
+        {
+          "name": "event_replay_matches_final_state",
+          "passed": true,
+          "detail": "240/240 replayed step histories end at succeeded"
+        },
+        {
+          "name": "real_worker_crashes_and_reclaims_occurred",
+          "passed": true,
+          "detail": "kills=4, reclaimed=14, retries=14, deduped=4"
+        },
+        {
+          "name": "stale_worker_fencing_rejected_zombie",
+          "passed": true,
+          "detail": "heartbeatRejected=true, staleCompletionRejected=true"
+        }
+      ],
+      "staleWorkerFencing": {
+        "passed": true,
+        "staleWorkerId": "zombie-w1",
+        "replacementWorkerId": "fresh-w2",
+        "heartbeatRejected": true,
+        "staleCompletionRejected": true,
+        "finalOwnerCleared": true,
+        "finalStatus": "succeeded",
+        "sideEffectCount": 1
+      },
+      "failureTimeline": [
+        {
+          "killNumber": 1,
+          "workerName": "w10",
+          "pid": 30868,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 4,
+          "effectsRecordedAtKill": 32,
+          "timestamp": "2026-12-06T11:54:43.300Z"
+        },
+        {
+          "killNumber": 2,
+          "workerName": "w9",
+          "pid": 31660,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 4,
+          "effectsRecordedAtKill": 120,
+          "timestamp": "2026-12-06T11:54:48.542Z"
+        },
+        {
+          "killNumber": 3,
+          "workerName": "w12",
+          "pid": 8348,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 3,
+          "effectsRecordedAtKill": 120,
+          "timestamp": "2026-12-06T11:54:54.836Z"
+        },
+        {
+          "killNumber": 4,
+          "workerName": "w13",
+          "pid": 23896,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 3,
+          "effectsRecordedAtKill": 120,
+          "timestamp": "2026-12-06T11:55:02.818Z"
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "status": "passed",
+      "workflowsTotal": 40,
+      "workflowsRecovered": 40,
+      "workerCount": 4,
+      "workerCrashes": 4,
+      "reclaimedTasks": 12,
+      "staleCompletionsRejected": 1,
+      "totalRetries": 12,
+      "dedupedCollisions": 6,
+      "recoveryDurationMs": 14022.33,
+      "expectedSideEffects": 120,
+      "actualSideEffects": 120,
+      "missingSideEffects": 0,
+      "duplicateSideEffects": 0,
+      "invariantsPassed": true,
+      "invariants": [
+        {
+          "name": "all_40_workflows_completed",
+          "passed": true,
+          "detail": "40/40 workflows reached completed"
+        },
+        {
+          "name": "no_stranded_non_terminal_tasks",
+          "passed": true,
+          "detail": "0 non-terminal step rows remaining"
+        },
+        {
+          "name": "no_impossible_or_failed_terminal_states",
+          "passed": true,
+          "detail": "0 non-succeeded step rows"
+        },
+        {
+          "name": "side_effects_complete_and_unique",
+          "passed": true,
+          "detail": "expected=120, actual=120, missing=0, duplicate=0"
+        },
+        {
+          "name": "event_replay_matches_final_state",
+          "passed": true,
+          "detail": "240/240 replayed step histories end at succeeded"
+        },
+        {
+          "name": "real_worker_crashes_and_reclaims_occurred",
+          "passed": true,
+          "detail": "kills=4, reclaimed=12, retries=12, deduped=6"
+        },
+        {
+          "name": "stale_worker_fencing_rejected_zombie",
+          "passed": true,
+          "detail": "heartbeatRejected=true, staleCompletionRejected=true"
+        }
+      ],
+      "staleWorkerFencing": {
+        "passed": true,
+        "staleWorkerId": "zombie-w1",
+        "replacementWorkerId": "fresh-w2",
+        "heartbeatRejected": true,
+        "staleCompletionRejected": true,
+        "finalOwnerCleared": true,
+        "finalStatus": "succeeded",
+        "sideEffectCount": 1
+      },
+      "failureTimeline": [
+        {
+          "killNumber": 1,
+          "workerName": "w18",
+          "pid": 31364,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 2,
+          "effectsRecordedAtKill": 16,
+          "timestamp": "2026-12-06T11:55:20.276Z"
+        },
+        {
+          "killNumber": 2,
+          "workerName": "w17",
+          "pid": 30468,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 4,
+          "effectsRecordedAtKill": 44,
+          "timestamp": "2026-12-06T11:55:21.105Z"
+        },
+        {
+          "killNumber": 3,
+          "workerName": "w20",
+          "pid": 24060,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 2,
+          "effectsRecordedAtKill": 120,
+          "timestamp": "2026-12-06T11:55:25.359Z"
+        },
+        {
+          "killNumber": 4,
+          "workerName": "w23",
+          "pid": 23904,
+          "mechanism": "TerminateProcess",
+          "strandedRowsVerified": 4,
+          "effectsRecordedAtKill": 120,
+          "timestamp": "2026-12-06T11:55:26.356Z"
+        }
+      ]
+    }
+  ]
+}

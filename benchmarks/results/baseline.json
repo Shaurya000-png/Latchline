@@ -1,0 +1,110 @@
+{
+  "label": "baseline",
+  "gitSha": "948f9f37df37c822eabdd2c078acb021d6514c52",
+  "timestamp": "2026-12-05T23:36:59.959Z",
+  "environment": {
+    "nodeVersion": "v24.14.1",
+    "typescriptVersion": "^5.7.2",
+    "postgresVersion": "PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "os": "win32 10.0.26300 (x64)",
+    "cpus": 12,
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-12450H"
+  },
+  "config": {
+    "workflowsPerTrial": 1000,
+    "fanOutItems": 4,
+    "warmupTrials": 1,
+    "measuredTrials": 5,
+    "workerCount": 4,
+    "workerBatchSize": 4,
+    "submitConcurrency": 16,
+    "pollMs": 20,
+    "sweepMs": 250,
+    "poolMax": 5
+  },
+  "summary": {
+    "medianWorkflowsPerSec": 93.68,
+    "medianP50LatencyMs": 3861.74,
+    "medianP95LatencyMs": 5989.63
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "warmup": true,
+      "completedWorkflows": 1000,
+      "failedWorkflows": 0,
+      "wallClockMs": 10940.87,
+      "workflowsPerSec": 91.4,
+      "p50LatencyMs": 3961.84,
+      "p95LatencyMs": 5974.55,
+      "totalTaskAttempts": 7000,
+      "totalRetries": 0,
+      "totalSideEffects": 4000
+    },
+    {
+      "trial": 2,
+      "warmup": false,
+      "completedWorkflows": 1000,
+      "failedWorkflows": 0,
+      "wallClockMs": 10724.74,
+      "workflowsPerSec": 93.24,
+      "p50LatencyMs": 3861.74,
+      "p95LatencyMs": 5989.63,
+      "totalTaskAttempts": 7000,
+      "totalRetries": 0,
+      "totalSideEffects": 4000
+    },
+    {
+      "trial": 3,
+      "warmup": false,
+      "completedWorkflows": 1000,
+      "failedWorkflows": 0,
+      "wallClockMs": 10264.64,
+      "workflowsPerSec": 97.42,
+      "p50LatencyMs": 4170.15,
+      "p95LatencyMs": 5531.56,
+      "totalTaskAttempts": 7000,
+      "totalRetries": 0,
+      "totalSideEffects": 4000
+    },
+    {
+      "trial": 4,
+      "warmup": false,
+      "completedWorkflows": 1000,
+      "failedWorkflows": 0,
+      "wallClockMs": 9945.21,
+      "workflowsPerSec": 100.55,
+      "p50LatencyMs": 3551.83,
+      "p95LatencyMs": 5694.47,
+      "totalTaskAttempts": 7000,
+      "totalRetries": 0,
+      "totalSideEffects": 4000
+    },
+    {
+      "trial": 5,
+      "warmup": false,
+      "completedWorkflows": 1000,
+      "failedWorkflows": 0,
+      "wallClockMs": 10674.19,
+      "workflowsPerSec": 93.68,
+      "p50LatencyMs": 3623.11,
+      "p95LatencyMs": 6443.5,
+      "totalTaskAttempts": 7000,
+      "totalRetries": 0,
+      "totalSideEffects": 4000
+    },
+    {
+      "trial": 6,
+      "warmup": false,
+      "completedWorkflows": 1000,
+      "failedWorkflows": 0,
+      "wallClockMs": 13726.91,
+      "workflowsPerSec": 72.85,
+      "p50LatencyMs": 4740.55,
+      "p95LatencyMs": 8549.88,
+      "totalTaskAttempts": 7000,
+      "totalRetries": 0,
+      "totalSideEffects": 4000
+    }
+  ]
+}
