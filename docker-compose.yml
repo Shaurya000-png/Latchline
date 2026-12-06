@@ -1,0 +1,19 @@
+# One Postgres. That's the entire infrastructure.
+# No Redis, no broker, no orchestrator service — the engine is a library,
+# workers are disposable processes, and this database is the only truth.
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: engine
+    # Ephemeral on purpose: the demo re-applies db/schema.sql on every run.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d engine"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

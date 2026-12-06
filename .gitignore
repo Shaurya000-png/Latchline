@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build & coverage outputs
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment files (preserve .env.example templates)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Logs, dumps, keys & OS artifacts
+*.log
+*.sql.gz
+*.dump
+*.pem
+*.key
+.DS_Store

@@ -1,0 +1,35 @@
+{
+  "name": "durable-workflow-engine",
+  "version": "1.0.0",
+  "description": "A durable DAG workflow engine + AI agent harness on nothing but Postgres. Teaching-scale distillation of a production system.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "tsx db/reset.ts",
+    "db:migrate": "tsx db/migrate.ts",
+    "demo": "tsx demo/demo.ts",
+    "chaos": "tsx demo/chaos.ts",
+    "chaos:agent": "tsx demo/chaos-agent.ts",
+    "api": "tsx src/api/main.ts",
+    "worker": "tsx src/worker-main.ts",
+    "sweeper": "tsx src/sweeper-main.ts",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test --test-concurrency=1 \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
