@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { newPool } from "../src/db.js";
+import { newDirectPool } from "../src/db.js";
 
 const migrationsDir = join(dirname(fileURLToPath(import.meta.url)), "migrations");
 
@@ -46,7 +46,7 @@ function splitStatements(sql: string): string[] {
 }
 
 export async function runMigrations(): Promise<void> {
-  const pool = newPool();
+  const pool = newDirectPool();
   try {
     const files = readdirSync(migrationsDir)
       .filter((f) => f.endsWith(".sql"))

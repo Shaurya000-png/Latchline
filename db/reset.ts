@@ -3,12 +3,19 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { newPool } from "../src/db.js";
+import {
+  assertSafeDisposableDatabase,
+  getDatabaseUrl,
+  getDirectDatabaseUrl,
+  newDirectPool,
+} from "../src/db.js";
 
 const schemaPath = join(dirname(fileURLToPath(import.meta.url)), "schema.sql");
 
 export async function resetDatabase(): Promise<void> {
-  const pool = newPool();
+  assertSafeDisposableDatabase(getDatabaseUrl(), "database reset");
+  assertSafeDisposableDatabase(getDirectDatabaseUrl(), "database reset");
+  const pool = newDirectPool();
   try {
     await pool.query(`
       drop table if exists agent_tool_ledger, agent_traces, side_effects,

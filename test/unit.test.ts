@@ -5,6 +5,12 @@ import { computeLevels } from "../src/dag.js";
 import { pickCurrentAttempts, STATUS_PRIORITY } from "../src/state.js";
 import { resolveTemplates } from "../src/template.js";
 import { workerConfigFromEnv } from "../src/worker.js";
+import {
+  assertSafeDisposableDatabase,
+  getDatabaseUrl,
+  getDirectDatabaseUrl,
+  newPool,
+} from "../src/db.js";
 import type { StepExecutionRow, StepStatus, WorkflowPlan } from "../src/types.js";
 
 // ---------------------------------------------------------------------------
@@ -166,5 +172,93 @@ test("workerConfigFromEnv: defaults batchSize to 8, allows override, and rejects
   } finally {
     if (prev !== undefined) process.env.WORKER_BATCH_SIZE = prev;
     else delete process.env.WORKER_BATCH_SIZE;
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Database safety & test isolation
+// ---------------------------------------------------------------------------
+test("assertSafeDisposableDatabase: rejects production, NEON_BRANCH=production, and non-local hosts", () => {
+  const prevEnv = process.env.NODE_ENV;
+  const prevBranch = process.env.NEON_BRANCH;
+  const prevAllow = process.env.ALLOW_REMOTE_DB_RESET;
+  try {
+    delete process.env.NODE_ENV;
+    delete process.env.NEON_BRANCH;
+    delete process.env.ALLOW_REMOTE_DB_RESET;
+
+    assert.doesNotThrow(() =>
+      assertSafeDisposableDatabase("postgres://postgres:postgres@localhost:5433/engine", "reset"),
+    );
+
+    assert.throws(
+      () => assertSafeDisposableDatabase("postgres://user:pass@ep-cool-pooler.aws.neon.tech/neondb", "reset"),
+      /non-local host/,
+    );
+
+    process.env.NEON_BRANCH = "production";
+    assert.throws(
+      () => assertSafeDisposableDatabase("postgres://postgres:postgres@localhost:5433/engine", "reset"),
+      /NEON_BRANCH is production/,
+    );
+    delete process.env.NEON_BRANCH;
+
+    process.env.NODE_ENV = "production";
+    assert.throws(
+      () => assertSafeDisposableDatabase("postgres://postgres:postgres@localhost:5433/engine", "reset"),
+      /NODE_ENV is production/,
+    );
+  } finally {
+    if (prevEnv !== undefined) process.env.NODE_ENV = prevEnv;
+    else delete process.env.NODE_ENV;
+    if (prevBranch !== undefined) process.env.NEON_BRANCH = prevBranch;
+    else delete process.env.NEON_BRANCH;
+    if (prevAllow !== undefined) process.env.ALLOW_REMOTE_DB_RESET = prevAllow;
+    else delete process.env.ALLOW_REMOTE_DB_RESET;
+  }
+});
+
+test("getDirectDatabaseUrl: refuses pooled (-pooler) Neon URL when DATABASE_URL_UNPOOLED is missing", () => {
+  const prevUrl = process.env.DATABASE_URL;
+  const prevUnpooled = process.env.DATABASE_URL_UNPOOLED;
+  try {
+    delete process.env.DATABASE_URL_UNPOOLED;
+    process.env.DATABASE_URL = "postgres://user:pass@ep-abc-pooler.ap-southeast-1.aws.neon.tech/neondb";
+    assert.throws(() => getDirectDatabaseUrl(), /DATABASE_URL_UNPOOLED is required/);
+
+    process.env.DATABASE_URL_UNPOOLED = "postgres://user:pass@ep-abc.ap-southeast-1.aws.neon.tech/neondb";
+    assert.equal(
+      getDirectDatabaseUrl(),
+      "postgres://user:pass@ep-abc.ap-southeast-1.aws.neon.tech/neondb",
+    );
+  } finally {
+    if (prevUrl !== undefined) process.env.DATABASE_URL = prevUrl;
+    else delete process.env.DATABASE_URL;
+    if (prevUnpooled !== undefined) process.env.DATABASE_URL_UNPOOLED = prevUnpooled;
+    else delete process.env.DATABASE_URL_UNPOOLED;
+  }
+});
+
+test("test runner does not auto-load .env.local Neon URL into DATABASE_URL", () => {
+  // Under NODE_TEST_CONTEXT, src/db.ts skips .env.local so tests default to local disposable Postgres.
+  assert.equal(getDatabaseUrl(), "postgres://postgres:postgres@localhost:5433/engine");
+});
+
+test("newPool: fails closed in test context when inherited DATABASE_URL points to a remote host", () => {
+  const prevUrl = process.env.DATABASE_URL;
+  try {
+    process.env.DATABASE_URL = "postgres://secretuser:secretpass@ep-prod-pooler.ap-southeast-1.aws.neon.tech/neondb";
+    let caught: unknown;
+    try {
+      newPool();
+    } catch (err) {
+      caught = err;
+    }
+    assert.ok(caught instanceof Error);
+    assert.match(caught.message, /Refusing test database connection against non-local host/);
+    assert.doesNotMatch(caught.message, /secretuser|secretpass/);
+  } finally {
+    if (prevUrl !== undefined) process.env.DATABASE_URL = prevUrl;
+    else delete process.env.DATABASE_URL;
   }
 });
