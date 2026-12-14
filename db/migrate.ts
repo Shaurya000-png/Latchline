@@ -46,7 +46,7 @@ function splitStatements(sql: string): string[] {
 }
 
 export async function runMigrations(): Promise<void> {
-  const pool = newDirectPool();
+  const pool = newDirectPool(2, "migrate");
   try {
     const files = readdirSync(migrationsDir)
       .filter((f) => f.endsWith(".sql"))

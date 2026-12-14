@@ -15,7 +15,7 @@ const schemaPath = join(dirname(fileURLToPath(import.meta.url)), "schema.sql");
 export async function resetDatabase(): Promise<void> {
   assertSafeDisposableDatabase(getDatabaseUrl(), "database reset");
   assertSafeDisposableDatabase(getDirectDatabaseUrl(), "database reset");
-  const pool = newDirectPool();
+  const pool = newDirectPool(2, "reset");
   try {
     await pool.query(`
       drop table if exists agent_tool_ledger, agent_traces, side_effects,

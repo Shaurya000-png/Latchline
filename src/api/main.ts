@@ -8,7 +8,7 @@ const port = Number(process.env.PORT ?? 3001);
 getDatabaseUrl();
 const sessionSecret = getSessionSecret();
 const allowedOrigins = parseCorsOrigins();
-const db = newPool();
+const db = newPool(undefined, "api");
 const server = createApiServer(db, { sessionSecret, allowedOrigins });
 
 server.listen(port, () => {

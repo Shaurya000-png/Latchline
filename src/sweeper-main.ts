@@ -2,7 +2,7 @@ import "../demo/tasks.js";
 import { newPool } from "./db.js";
 import { startSweeps, sweepConfigFromEnv } from "./sweeps.js";
 
-const db = newPool();
+const db = newPool(undefined, "sweeper");
 const cfg = sweepConfigFromEnv();
 const intervalMs = Number(process.env.SWEEP_INTERVAL_MS ?? 1500);
 

@@ -116,25 +116,42 @@ if (isTestContext) {
   }
 }
 
+function sanitizePoolError(err: Error): string {
+  const msg = err?.message ? err.message : String(err);
+  return msg.replace(/(postgres(?:ql)?:\/\/)[^@\s]+@/gi, "$1[REDACTED]@");
+}
+
+function attachPoolErrorListener(pool: pg.Pool, label: string): pg.Pool {
+  pool.on("error", (err) => {
+    // Neon scale-to-zero or PgBouncer can close idle pooled clients; log and
+    // let pg-pool evict and replace the dead client instead of crashing.
+    console.error(`[latchline-db:${label}] idle client error: ${sanitizePoolError(err)}`);
+  });
+  return pool;
+}
+
 /**
  * Every process (orchestrator, worker, sweeper, API) opens its own
  * small pool. There is no shared in-process state to protect — coordination
  * happens entirely through row locks in the database.
  */
-export function newPool(max = Number(process.env.PG_POOL_MAX ?? 5)): pg.Pool {
+export function newPool(
+  max = Number(process.env.PG_POOL_MAX ?? 5),
+  label = "runtime",
+): pg.Pool {
   const url = getDatabaseUrl();
   if (isTestContext) {
     assertSafeDisposableDatabase(url, "test database connection");
   }
-  return new pg.Pool({ connectionString: url, max });
+  return attachPoolErrorListener(new pg.Pool({ connectionString: url, max }), label);
 }
 
-export function newDirectPool(max = 2): pg.Pool {
+export function newDirectPool(max = 2, label = "direct"): pg.Pool {
   const url = getDirectDatabaseUrl();
   if (isTestContext) {
     assertSafeDisposableDatabase(url, "test database connection");
   }
-  return new pg.Pool({ connectionString: url, max });
+  return attachPoolErrorListener(new pg.Pool({ connectionString: url, max }), label);
 }
 
 export type Db = pg.Pool;

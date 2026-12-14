@@ -2,7 +2,7 @@ import "../demo/tasks.js";
 import { newPool } from "./db.js";
 import { runWorkerLoop, workerConfigFromEnv } from "./worker.js";
 
-const db = newPool();
+const db = newPool(undefined, "worker");
 const cfg = workerConfigFromEnv();
 const ac = new AbortController();
 
