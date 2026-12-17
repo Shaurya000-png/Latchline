@@ -30,7 +30,7 @@ Target hosting topology:
 
 - **Service Type**: Web Service
 - **Root Directory**: `.` (repository root)
-- **Build Command**: `npm ci`
+- **Build Command**: `npm ci --include=dev` (ensures `tsx` is installed when `NODE_ENV=production`)
 - **Start Command**: `npm run api`
 - **Port Binding**: `src/api/main.ts` reads `process.env.PORT` (default `3001`) and calls `server.listen(port)` without binding to `localhost`, which binds cleanly to Render's runtime port.
 - **Health Check Path**: `/api/health`
@@ -47,7 +47,7 @@ Target hosting topology:
 ## C. Render Worker (Background Worker)
 
 - **Service Type**: Background Worker (does **not** open an HTTP port or start an API server)
-- **Build Command**: `npm ci`
+- **Build Command**: `npm ci --include=dev` (ensures `tsx` is installed when `NODE_ENV=production`)
 - **Start Command**: `npm run worker` (`tsx src/worker-main.ts`)
 - **Scaling**: Safe to run multiple worker instances; `claim_jobs()` uses PostgreSQL `FOR UPDATE OF q SKIP LOCKED`.
 - **Required Environment Variables**:
@@ -61,7 +61,7 @@ Target hosting topology:
 ## D. Render Sweeper (Background Worker)
 
 - **Service Type**: Background Worker (independent of API and workers)
-- **Build Command**: `npm ci`
+- **Build Command**: `npm ci --include=dev` (ensures `tsx` is installed when `NODE_ENV=production`)
 - **Start Command**: `npm run sweeper` (`tsx src/sweeper-main.ts`)
 - **Required Environment Variables**:
   - `NODE_ENV=production`
@@ -84,16 +84,37 @@ Target hosting topology:
 
 Application entrypoints (`api`, `worker`, `sweeper`) intentionally do **not** run migrations on startup so scaled instances never race on DDL.
 
-Apply migrations as a single controlled step **before** deploying or restarting application services:
+Never configure `db:reset` or automatic migrations in `render.yaml`. When a schema upgrade is genuinely required, run migrations **once** from a trusted operator shell using Neon's direct (`DATABASE_URL_UNPOOLED`) endpoint before restarting services:
 
 ```bash
-# Initial provisioning of an empty Neon database:
-DATABASE_URL="<neon-direct-url>" npm run db:reset
-DATABASE_URL="<neon-direct-url>" npm run db:migrate
-
-# Subsequent upgrades on an existing database:
-DATABASE_URL="<neon-direct-url>" npm run db:migrate
+DATABASE_URL_UNPOOLED="<neon-direct-url>" npm run db:migrate
 ```
+
+---
+
+## G. Render Blueprint Deployment Runbook (`render.yaml` — ₹0/month Free Tier)
+
+1. **Connect GitHub to Render**: In the Render Dashboard, authorize the `Shaurya000-png/Latchline` repository (`main` branch).
+2. **Import the Blueprint**: Choose **New → Blueprint** and select `render.yaml` at the repository root.
+3. **Review the Two Free Services**:
+   - `latchline-backend` (`type: web`, `runtime: node`, `region: singapore`, `plan: free`): runs API + Worker + Sweeper via `npm run start:combined` (`src/combined-main.ts`), with `PG_POOL_MAX=3` (max 3 connections per child process) and `healthCheckPath: /api/health`.
+   - `latchline-web` (`type: web`, `runtime: static`): builds `web/` (`npm --prefix web ci && npm --prefix web run build`) and publishes `web/dist`.
+   - Confirm `autoDeployTrigger: "off"` is set on both services.
+4. **Enter Environment Variables**:
+   - On `latchline-backend`, paste Neon's **pooled** connection string as `DATABASE_URL` (`sync: false`; do **not** add `DATABASE_URL_UNPOOLED` to runtime services).
+   - `SESSION_SECRET` is auto-generated (`generateValue: true`), `TRUST_PROXY` is `"true"`, and `CORS_ORIGIN` (`sync: false`) can temporarily be set to a placeholder `https://` origin until `latchline-web`'s exact `.onrender.com` URL is known.
+5. **Deploy the Backend First**: Trigger a manual deploy for `latchline-backend` and note its `https://<backend>.onrender.com` URL.
+6. **One-Time Migrations (Only When Needed)**: `latchline-prod` (`production` branch) already has its initial schema and migrations `001`–`003` applied. Only run `npm run db:migrate` with `DATABASE_URL_UNPOOLED` when future migrations are added.
+7. **Check Logs & Health**: Confirm `[latchline-supervisor] started api/worker/sweeper`, `[latchline-api] listening...`, `[latchline-worker] ... online`, and `[latchline-sweeper] online...`, then request `https://<backend>.onrender.com/api/health` (`200 OK`, `{"ok":true,"db":true,...}`).
+8. **Deploy the Static Site & Finalize CORS**:
+   - On `latchline-web`, set `VITE_API_BASE_URL` to `https://<backend>.onrender.com` (no trailing slash) and trigger a manual deploy.
+   - Copy `latchline-web`'s exact origin (`https://<frontend>.onrender.com`, no trailing slash) into `CORS_ORIGIN` on `latchline-backend` and redeploy `latchline-backend`.
+9. **Free-Tier Sleep & Recovery Behaviour**:
+   - Render Free Web Services spin down after 15 minutes without HTTP traffic (pausing background workers while asleep). On wake-up, `sweeper` (`reclaim_expired()` + `finalizerSweep()`) automatically reclaims expired leases and `worker` resumes without duplicate side effects.
+10. **Troubleshooting & Rollback**:
+    - **Missing `tsx` at boot**: Confirm `Build Command` is `npm ci --include=dev`.
+    - **CORS errors in browser**: Confirm `CORS_ORIGIN` matches `latchline-web`'s exact `https://` origin without trailing slashes or `*`.
+    - **Rollback**: Use Render's **Deploy → Rollback to previous deploy**; never run `db:reset` against production.
 
 ---
 

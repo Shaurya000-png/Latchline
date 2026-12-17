@@ -18,6 +18,7 @@
     "api": "tsx src/api/main.ts",
     "worker": "tsx src/worker-main.ts",
     "sweeper": "tsx src/sweeper-main.ts",
+    "start:combined": "node --import tsx src/combined-main.ts",
     "web:dev": "npm --prefix web run dev",
     "web:build": "npm --prefix web run build",
     "build": "npm run typecheck && npm --prefix web run build",

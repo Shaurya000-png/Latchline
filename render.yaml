@@ -1,0 +1,42 @@
+# Render Blueprint for Latchline — ₹0/month Free-Tier Configuration
+# 1. latchline-backend: Free Web Service running API + Worker + Sweeper (src/combined-main.ts)
+# 2. latchline-web: Free Static Site serving the Vite-built React frontend (web/dist)
+# Database: External Neon PostgreSQL 16 (Singapore) — do not provision Render Postgres.
+
+services:
+  - type: web
+    name: latchline-backend
+    runtime: node
+    region: singapore
+    branch: main
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev
+    startCommand: node --import tsx src/combined-main.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: PG_POOL_MAX
+        value: "3"
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: TRUST_PROXY
+        value: "true"
+
+  - type: web
+    name: latchline-web
+    runtime: static
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm --prefix web ci && npm --prefix web run build
+    staticPublishPath: web/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
