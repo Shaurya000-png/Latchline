@@ -24,7 +24,7 @@ export function defaultChildSpecs(nodeExec = process.execPath): SupervisedChildS
 }
 
 function terminateChild(child: ChildProcess, signal: NodeJS.Signals): void {
-  if (child.exitCode !== null || child.signalCode !== null || child.killed) return;
+  if (child.exitCode !== null || child.signalCode !== null) return;
   try {
     child.kill(signal);
   } catch {
@@ -98,7 +98,13 @@ export async function runCombinedSupervisor(opts: SupervisorOptions = {}): Promi
             terminateChild(child, "SIGKILL");
           }
         }
-        finish();
+        // Give the OS a brief window to reap SIGKILLed children before resolving.
+        if (exited.size >= specs.length) {
+          finish();
+        } else {
+          forceKillTimer = setTimeout(finish, 500);
+          forceKillTimer.unref?.();
+        }
       }, shutdownTimeoutMs);
       forceKillTimer.unref?.();
     };
